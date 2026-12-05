@@ -39,6 +39,8 @@ contract StellarBridge is Ownable, ReentrancyGuard {
 
     mapping(address => bool) public supportedTokens;
     mapping(bytes32 => bool) public processed;
+    /// @dev sender => nonce => used. Prevents a caller reusing a deposit nonce.
+    mapping(address => mapping(uint64 => bool)) public usedNonces;
 
     constructor(address initialOwner) Ownable(initialOwner) {}
 
@@ -63,7 +65,7 @@ contract StellarBridge is Ownable, ReentrancyGuard {
      * @param token            ERC-20 token address (must be whitelisted)
      * @param amount           Amount to lock (must be > 0)
      * @param stellarRecipient Stellar G-address as raw bytes (56 bytes)
-     * @param nonce            Caller-supplied nonce for deduplication
+     * @param nonce            Caller-supplied nonce, unique per sender (reuse reverts)
      */
     function deposit(
         address token,
@@ -74,7 +76,9 @@ contract StellarBridge is Ownable, ReentrancyGuard {
         require(supportedTokens[token], "token not supported");
         require(amount > 0, "amount must be > 0");
         require(stellarRecipient.length == 56, "invalid stellar recipient");
+        require(!usedNonces[msg.sender][nonce], "nonce already used");
 
+        usedNonces[msg.sender][nonce] = true;
         IERC20(token).safeTransferFrom(msg.sender, address(this), amount);
         emit Deposit(msg.sender, token, amount, stellarRecipient, nonce);
     }
@@ -100,6 +104,7 @@ contract StellarBridge is Ownable, ReentrancyGuard {
         uint256 amount,
         bytes32 stellarTxHash
     ) external onlyOwner nonReentrant {
+        require(supportedTokens[token], "token not supported");
         require(to != address(0), "zero address");
         require(amount > 0, "amount must be > 0");
         require(!processed[stellarTxHash], "already processed");
