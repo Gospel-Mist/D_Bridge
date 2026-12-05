@@ -17,11 +17,11 @@ A trust-minimized bridge enabling ERC-20 tokens to move onto Stellar as SEP-41 t
                  │                            │
      ┌───────────▼──────────┐    ┌────────────▼──────────┐
      │  StellarBridge.sol   │    │  bridge (Soroban)     │
-     │  (Ethereum)       ✅ │    │  (Stellar)         ⚠️ │
+     │  (Ethereum)       ✅ │    │  (Stellar)         ✅ │
      │  - deposit()  lock   │    │  - initialize()  ✅   │
      │  - release()  unlock │    │  - set_admin()   ✅   │
-     │  - addToken()        │    │  - deposit()     🔨   │
-     │  - removeToken()     │    │  - release()     🔨   │
+     │  - addToken()        │    │  - deposit()     ✅   │
+     │  - removeToken()     │    │  - release()     ✅   │
      └───────────┬──────────┘    └────────────┬──────────┘
                  │                            │
                  └──────────┬─────────────────┘
@@ -37,6 +37,10 @@ A trust-minimized bridge enabling ERC-20 tokens to move onto Stellar as SEP-41 t
 ---
 
 ## Token Flow
+
+The bridge is **lock/release on both chains** — it never mints. Tokens locked on one
+chain are paid out from a reserve on the other, so the destination contract must be
+funded with liquidity for each supported token before transfers can complete.
 
 ### ETH → Stellar
 1. User calls `StellarBridge.deposit(token, amount, stellarRecipient, nonce)` on Ethereum
@@ -61,6 +65,9 @@ Both contracts track processed transaction hashes and reject duplicates:
 - **Solidity:** `mapping(bytes32 => bool) public processed` — checked and set in `release()`
 - **Soroban:** `DataKey::Processed(BytesN<32>)` in persistent storage — checked and set in `release()` (SB-003)
 
+Deposits on Ethereum additionally reject a reused `(sender, nonce)` pair, and `release()`
+only pays out whitelisted tokens.
+
 ---
 
 ## Contract Interfaces
@@ -74,13 +81,13 @@ function addToken(address token) external onlyOwner
 function removeToken(address token) external onlyOwner
 ```
 
-### bridge (Soroban/Stellar) ⚠️
+### bridge (Soroban/Stellar) ✅
 
 ```rust
 fn initialize(env, admin: Address, token: Address)   // ✅
 fn set_admin(env, new_admin: Address)                 // ✅
-fn deposit(env, from, amount, eth_recipient, nonce)   // 🔨 SB-002
-fn release(env, to, amount, eth_tx_hash)              // 🔨 SB-003
+fn deposit(env, from, amount, eth_recipient, nonce)   // ✅ SB-002
+fn release(env, to, amount, eth_tx_hash)              // ✅ SB-003
 fn admin(env) -> Address                              // ✅ view
 fn token(env) -> Address                              // ✅ view
 fn is_processed(env, eth_tx_hash) -> bool             // ✅ view

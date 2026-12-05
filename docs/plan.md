@@ -11,18 +11,18 @@ Soroban    Solidity   Relayer   Hardening  SDK
 
 ---
 
-## Layer 1 — Soroban bridge contract ⚠️
+## Layer 1 — Soroban bridge contract ✅
 **`contracts/stellar/bridge/`**
 
 | Issue | Task | Status | Notes |
 |---|---|---|---|
 | SB-001 | `initialize` — store admin + token, guard re-init | ✅ | 2 passing tests |
 | — | `set_admin` — transfer admin role | ✅ | 1 passing test |
-| SB-002 | `deposit` — auth, lock SEP-41 tokens, emit event | 🔨 | todo! stub with acceptance criteria |
-| SB-003 | `release` — admin auth, replay protection, transfer out | 🔨 | todo! stub with acceptance criteria |
-| SB-004 | Replay protection on `release` | 🔨 | Part of SB-003 |
-| SB-005 | Structured contract events on deposit and release | 🔨 | Part of SB-002/003 |
-| SB-006 | Full test suite — remove all `#[should_panic]` | 🔨 | Blocked on SB-002/003 |
+| SB-002 | `deposit` — auth, lock SEP-41 tokens, emit event | ✅ | covered by `test_deposit_locks_tokens` |
+| SB-003 | `release` — admin auth, replay protection, transfer out | ✅ | 6 tests |
+| SB-004 | Replay protection on `release` | ✅ | Part of SB-003 |
+| SB-005 | Structured contract events on deposit and release | ✅ | `deposit` and `release` events |
+| SB-006 | Full Soroban test suite | ✅ | 10 passing; remaining `should_panic` are intentional negative tests |
 
 **Done when:** `cargo test` passes with no `#[should_panic]` markers and contract builds to WASM.
 
@@ -36,7 +36,7 @@ Soroban    Solidity   Relayer   Hardening  SDK
 | SB-007 | `deposit` — validate, lock ERC-20, emit event | ✅ | 4 tests |
 | SB-008 | `release` — owner-only, replay protection, transfer out | ✅ | 4 tests |
 | SB-009 | Token whitelist — `addToken` / `removeToken` | ✅ | 3 tests |
-| — | Full Hardhat test suite | ✅ | 12/12 passing |
+| — | Full Hardhat test suite | ✅ | 17/17 passing |
 
 ---
 
@@ -84,12 +84,12 @@ Depends on Layer 1 + 2 being stable.
 
 | Issue | Scope | Complexity | Blocked by |
 |---|---|---|---|
-| **SB-002** | Soroban `deposit` — auth + token lock + event | Medium | — |
-| **SB-003** | Soroban `release` — admin auth + replay protection + transfer | Medium | SB-002 |
-| **SB-006** | Full Soroban test suite (remove `#[should_panic]`) | Medium | SB-002, SB-003 |
-| **SB-011** | `ethListener.ts` | Medium | Layer 1 deployed |
-| **SB-012** | `stellarListener.ts` | Medium | Layer 1 deployed |
+| **SB-011** | `ethListener.ts` | Medium | — |
+| **SB-012** | `stellarListener.ts` | Medium | — |
 | **SB-013** | `releaseStellar()` in submitter | High | SB-011, SB-012 |
+| **SB-014** | `releaseEthereum()` in submitter | Medium | — |
+| **SB-017** | Decimal normalisation (18 ↔ 7) | Medium | — |
+| **SB-018** | Pause / unpause on both contracts | Medium | — |
 
 ---
 
@@ -98,7 +98,7 @@ Depends on Layer 1 + 2 being stable.
 | Milestone | Requires | Status |
 |---|---|---|
 | **M0 — Apply to Drips Wave** | Layer 1 partial + Layer 2 done | ✅ Ready |
-| **M1 — Soroban contract complete** | SB-002, SB-003, SB-006 | 🔨 |
+| **M1 — Soroban contract complete** | SB-002, SB-003, SB-006 | ✅ |
 | **M2 — Relayer running on testnet** | Layer 3 | 🔨 |
 | **M3 — Full round-trip on testnet** | Layer 4 | 🔨 |
 | **M4 — SDK published** | Layer 5 | 🔨 |
