@@ -27,7 +27,7 @@ A trust-minimized bridge enabling ERC-20 tokens to move onto Stellar as SEP-41 t
                  └──────────┬─────────────────┘
                             │
                  ┌──────────▼──────────┐
-                 │      RELAYER     🔨 │
+                 │      RELAYER     ✅ │
                  │  - ethListener.ts   │
                  │  - stellarListener  │
                  │  - submitter.ts     │
@@ -64,6 +64,11 @@ Both contracts track processed transaction hashes and reject duplicates:
 
 - **Solidity:** `mapping(bytes32 => bool) public processed` — checked and set in `release()`
 - **Soroban:** `DataKey::Processed(BytesN<32>)` in persistent storage — checked and set in `release()` (SB-003)
+
+The key passed to `release()` is the relayer's **deposit id**, not the raw source tx hash:
+
+- Ethereum deposits: `keccak256(txHash, logIndex)`, so several deposits in one transaction cannot collide.
+- Stellar deposits: `sha256(rpcEventId)`.
 
 Deposits on Ethereum additionally reject a reused `(sender, nonce)` pair, and `release()`
 only pays out whitelisted tokens.
@@ -107,11 +112,11 @@ fn is_processed(env, eth_tx_hash) -> bool             // ✅ view
 
 ## Decimal Normalisation (SB-017)
 
-ERC-20 tokens use 18 decimals; SEP-41 tokens on Stellar use 7. The relayer must normalise amounts when crossing chains:
+ERC-20 tokens use 18 decimals; SEP-41 tokens on Stellar use 7. The relayer normalises amounts when crossing chains (`relayer/src/tokens.ts`):
 
 ```
 ETH → Stellar:  stellar_amount = eth_amount / 10^(18-7) = eth_amount / 10^11
 Stellar → ETH:  eth_amount = stellar_amount * 10^11
 ```
 
-This is not yet implemented — see issue SB-017.
+Amounts are rounded down; an amount that rounds to zero is dropped as dust. Decimals are set with `ETH_TOKEN_DECIMALS` / `STELLAR_TOKEN_DECIMALS`. The relayer bridges one token pair per deployment because the Soroban contract manages a single token.
