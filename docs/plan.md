@@ -40,29 +40,27 @@ Soroban    Solidity   Relayer   Hardening  SDK
 
 ---
 
-## Layer 3 — Relayer service 🔨
+## Layer 3 — Relayer service ⚠️
 **`relayer/`**
 
-Depends on Layer 1 + 2 being stable.
+Implemented and unit-tested (45 tests, fakes for both chains). Not yet run end to end on testnet.
 
-| Issue | Task | Complexity |
-|---|---|---|
-| SB-011 | `ethListener.ts` — watch Ethereum `Deposit` events, wait for confirmations | Medium |
-| SB-012 | `stellarListener.ts` — poll Stellar RPC for bridge contract `deposit` events | Medium |
-| SB-013 | `submitter.ts` — `releaseStellar()` build + sign + submit Soroban tx | High |
-| SB-014 | `submitter.ts` — `releaseEthereum()` call Solidity `release()` | Medium |
-| SB-015 | `index.ts` — wire listeners to submitters, token address mapping | Medium |
-| SB-016 | Retry + error handling — failed submissions retry with backoff | Medium |
+| Issue | Task | Status | Notes |
+|---|---|---|---|
+| SB-011 | `ethListener.ts` — watch Ethereum `Deposit` events, wait for confirmations | ✅ | |
+| SB-012 | `stellarListener.ts` — poll Stellar RPC for bridge contract `deposit` events | ✅ | |
+| SB-013 | `submitter.ts` — `releaseStellar()` build + sign + submit Soroban tx | ✅ | |
+| SB-014 | `submitter.ts` — `releaseEthereum()` call Solidity `release()` | ✅ | |
+| SB-015 | `index.ts` — wire listeners to submitters, token pairing | ✅ | one ERC-20 ↔ SEP-41 pair per relayer |
+| SB-016 | Retry + error handling — failed submissions retry with backoff | ✅ | exponential backoff + jitter |
 
-**Done when:** Relayer starts, listens on both chains, and successfully relays a transfer on testnet.
-
----
+**Done when:** Relayer starts, listens on both chains, and successfully relays a transfer on testnet. *(Blocked on SB-019 deploy scripts.)*
 
 ## Layer 4 — Hardening 🔨
 
 | Issue | Task | Complexity |
 |---|---|---|
-| SB-017 | Decimal normalisation — ERC-20 (18 dec) ↔ SEP-41 (7 dec) | Medium |
+| SB-017 | Decimal normalisation — ERC-20 (18 dec) ↔ SEP-41 (7 dec) | Medium | *(relayer side done in `tokens.ts`)*
 | SB-018 | Pause / unpause on both contracts (emergency stop) | Medium |
 | SB-019 | Testnet deploy scripts — Sepolia + Stellar Testnet | Medium |
 | SB-020 | Multisig upgrade — replace single relayer key with m-of-n | High |

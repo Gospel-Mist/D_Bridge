@@ -2,7 +2,7 @@
 
 A trust-minimized bridge that lets ERC-20 tokens move onto Stellar as SEP-41 tokens, and back.
 
-> **Status:** Early development — both contracts are implemented and tested; the relayer and frontend wiring are in progress. Contributions welcome.
+> **Status:** Early development — both contracts and the relayer are implemented and unit-tested; testnet deployment and frontend wiring are in progress. Contributions welcome.
 
 ## Problem
 
