@@ -1,5 +1,11 @@
 import * as dotenv from "dotenv";
+import * as path from "path";
+
+// Load a local relayer/.env first (if any), then the repo-root .env that the
+// README and deploy docs describe. dotenv never overrides an existing value,
+// so real environment variables win over both files.
 dotenv.config();
+dotenv.config({ path: path.resolve(__dirname, "../../.env") });
 
 export const config = {
   ethereum: {
