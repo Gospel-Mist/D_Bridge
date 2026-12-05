@@ -84,6 +84,25 @@ describe("StellarBridge", function () {
     ).to.be.revertedWith("invalid stellar recipient");
   });
 
+  it("deposit reverts when the same sender reuses a nonce", async () => {
+    const amount = ethers.parseEther("2");
+    await token.connect(user).approve(await bridge.getAddress(), amount);
+    await bridge.connect(user).deposit(await token.getAddress(), 1n, STELLAR_RECIPIENT, 7n);
+    await expect(
+      bridge.connect(user).deposit(await token.getAddress(), 1n, STELLAR_RECIPIENT, 7n)
+    ).to.be.revertedWith("nonce already used");
+  });
+
+  it("deposit allows the same nonce from different senders", async () => {
+    await token.mint(owner.address, 10n);
+    await token.approve(await bridge.getAddress(), 10n);
+    await token.connect(user).approve(await bridge.getAddress(), 10n);
+    await bridge.deposit(await token.getAddress(), 1n, STELLAR_RECIPIENT, 7n);
+    await expect(
+      bridge.connect(user).deposit(await token.getAddress(), 1n, STELLAR_RECIPIENT, 7n)
+    ).to.not.be.reverted;
+  });
+
   // ── Release ────────────────────────────────────────────────────────────────
 
   it("release transfers tokens and emits event", async () => {
