@@ -95,7 +95,7 @@ Implemented and unit-tested (45 tests, fakes for both chains). Not yet run end t
 
 | Milestone | Requires | Status |
 |---|---|---|
-| **M0 — Apply to Drips Wave** | Layer 1 partial + Layer 2 done | ✅ Ready |
+| **M0 — Apply to Drips Wave** | Layers 1–3 implemented and tested | 🔨 In progress |
 | **M1 — Soroban contract complete** | SB-002, SB-003, SB-006 | ✅ |
 | **M2 — Relayer running on testnet** | Layer 3 | 🔨 |
 | **M3 — Full round-trip on testnet** | Layer 4 | 🔨 |
