@@ -8,12 +8,12 @@ import "@openzeppelin/contracts/utils/ReentrancyGuard.sol";
 
 /**
  * @title StellarBridge
- * @notice Locks ERC-20 tokens on Ethereum so the relayer can mint SEP-41
- *         equivalents on Stellar, and releases them when the relayer confirms
+ * @notice Locks ERC-20 tokens on Ethereum so the relayer can release the SEP-41
+ *         equivalent on Stellar, and releases them when the relayer confirms
  *         a deposit on the Stellar side.
  *
  * ## Flow
- * ETH → Stellar: deposit() locks tokens → relayer observes → mints on Stellar
+ * ETH → Stellar: deposit() locks tokens → relayer observes → releases on Stellar
  * Stellar → ETH: relayer calls release() after observing Stellar deposit event
  */
 contract StellarBridge is Ownable, ReentrancyGuard {

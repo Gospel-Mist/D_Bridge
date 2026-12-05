@@ -2,7 +2,7 @@
 
 A trust-minimized bridge that lets ERC-20 tokens move onto Stellar as SEP-41 tokens, and back.
 
-> **Status:** Early development — contributions welcome.
+> **Status:** Early development — both contracts are implemented and tested; the relayer and frontend wiring are in progress. Contributions welcome.
 
 ## Problem
 
@@ -18,8 +18,10 @@ See [docs/architecture.md](docs/architecture.md) for the full design.
 StellarBridge.sol (Ethereum)  ←→  Relayer (TypeScript)  ←→  bridge contract (Soroban/Stellar)
 ```
 
-**ETH → Stellar:** Lock ERC-20 → relayer observes → mint SEP-41  
-**Stellar → ETH:** Lock SEP-41 → relayer observes → release ERC-20
+**ETH → Stellar:** Lock ERC-20 → relayer observes → release SEP-41 from the bridge reserve  
+**Stellar → ETH:** Lock SEP-41 → relayer observes → release ERC-20 from the bridge reserve
+
+The bridge is lock/release on both chains and never mints; each side must hold liquidity for the tokens it pays out.
 
 ## Repo Structure
 
