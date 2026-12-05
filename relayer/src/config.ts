@@ -8,6 +8,11 @@ export const config = {
     relayerPrivateKey: process.env.ETH_RELAYER_PRIVATE_KEY!,
     confirmations: Number(process.env.ETH_CONFIRMATIONS ?? "12"),
   },
+  token: {
+    erc20: process.env.ETH_TOKEN_ADDRESS!,
+    ethDecimals: Number(process.env.ETH_TOKEN_DECIMALS ?? "18"),
+    stellarDecimals: Number(process.env.STELLAR_TOKEN_DECIMALS ?? "7"),
+  },
   stellar: {
     rpcUrl: process.env.STELLAR_RPC_URL ?? "https://soroban-testnet.stellar.org",
     networkPassphrase:
