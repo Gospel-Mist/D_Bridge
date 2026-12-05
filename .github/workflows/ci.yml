@@ -42,7 +42,7 @@ jobs:
 
       - name: Install dependencies
         working-directory: contracts/ethereum
-        run: npm install --legacy-peer-deps
+        run: npm ci --legacy-peer-deps
 
       - name: Compile
         working-directory: contracts/ethereum
@@ -64,7 +64,7 @@ jobs:
 
       - name: Install dependencies
         working-directory: relayer
-        run: npm install
+        run: npm ci
 
       - name: Build
         working-directory: relayer
