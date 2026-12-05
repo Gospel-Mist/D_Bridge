@@ -1,6 +1,6 @@
 # Contributing to Stellar Bridge
 
-Thanks for your interest! This project runs on the **Stellar Wave** program via [Drips](https://drips.network/wave) — contributors earn on-chain rewards for merged PRs.
+Thanks for your interest! This is an open-source ERC-20 ↔ SEP-41 bridge between Ethereum and Stellar. We plan to apply to the Stellar Wave program on [Drips](https://drips.network/wave); until then contributions are voluntary and unpaid.
 
 ## Quick Start
 
@@ -11,21 +11,21 @@ cargo test
 
 # Ethereum contract
 cd contracts/ethereum
-npm install && npm test
+npm ci --legacy-peer-deps && npm test
 
 # Relayer
 cd relayer
-npm install
+npm ci && npm test
 ```
 
 ## How to Contribute
 
 1. Browse open issues — each has a complexity label and clear acceptance criteria.
-2. Apply to an issue via the [Drips Wave app](https://drips.network/wave) or leave a comment on GitHub.
-3. Wait to be assigned before opening a PR (one contributor per issue per Wave).
+2. Comment on the issue to say you're working on it.
+3. Wait to be assigned before opening a PR (one contributor per issue).
 4. Open a PR against `develop`, referencing the issue (`Closes #N`).
 5. Address review feedback; maintainer merges and marks the issue resolved.
-6. Drips automatically calculates your share of the reward pool.
+6. Your contribution is credited in the commit history and release notes.
 
 ## Code Standards
 
