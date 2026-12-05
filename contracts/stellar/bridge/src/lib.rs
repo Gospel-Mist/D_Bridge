@@ -1,5 +1,11 @@
 #![no_std]
-use soroban_sdk::{contract, contractimpl, contracttype, symbol_short, token, Address, Bytes, BytesN, Env};
+use soroban_sdk::{
+    contract, contractimpl, contracttype, symbol_short, token, Address, Bytes, BytesN, Env,
+};
+
+/// Ledgers (~5s each): keep replay-protection entries alive for ~1 year.
+const PROCESSED_TTL_THRESHOLD: u32 = 17_280 * 30;
+const PROCESSED_TTL_EXTEND_TO: u32 = 17_280 * 365;
 
 #[contracttype]
 pub enum DataKey {
@@ -64,16 +70,42 @@ impl BridgeContract {
 
     /// Release locked tokens to `to` after the relayer confirms an ETH deposit.
     ///
-    /// # TODO (SB-003)
-    /// 1. Load admin, call `admin.require_auth()`
-    /// 2. Check `DataKey::Processed(eth_tx_hash)` — panic with `"already processed"` if set
-    /// 3. Mark hash as processed: `env.storage().persistent().set(&DataKey::Processed(eth_tx_hash), &true)`
-    /// 4. Transfer `amount` tokens from this contract to `to`
-    /// 5. Emit a release event
-    ///
-    /// See issue SB-003 for full acceptance criteria and test cases.
-    pub fn release(_env: Env, _to: Address, _amount: i128, _eth_tx_hash: BytesN<32>) {
-        todo!("SB-003: admin auth → replay check → mark processed → transfer tokens → emit event")
+    /// Only the admin (relayer) may call this. Each `eth_tx_hash` can be
+    /// released at most once (replay protection).
+    pub fn release(env: Env, to: Address, amount: i128, eth_tx_hash: BytesN<32>) {
+        let admin: Address = env
+            .storage()
+            .instance()
+            .get(&DataKey::Admin)
+            .expect("not initialized");
+        admin.require_auth();
+
+        assert!(amount > 0, "amount must be positive");
+
+        let key = DataKey::Processed(eth_tx_hash.clone());
+        assert!(!env.storage().persistent().has(&key), "already processed");
+
+        // Mark processed before the external transfer (checks-effects-interactions).
+        env.storage().persistent().set(&key, &true);
+        env.storage().persistent().extend_ttl(
+            &key,
+            PROCESSED_TTL_THRESHOLD,
+            PROCESSED_TTL_EXTEND_TO,
+        );
+
+        let token_addr: Address = env
+            .storage()
+            .instance()
+            .get(&DataKey::TokenAddress)
+            .expect("not initialized");
+        token::Client::new(&env, &token_addr).transfer(
+            &env.current_contract_address(),
+            &to,
+            &amount,
+        );
+
+        env.events()
+            .publish((symbol_short!("release"), to), (amount, eth_tx_hash));
     }
 
     // ── View functions (already implemented) ─────────────────────────────────
