@@ -7,4 +7,3 @@ cache/
 typechain-types/
 test_snapshots/
 *.wasm
-scripts/
