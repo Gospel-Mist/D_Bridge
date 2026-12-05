@@ -3,6 +3,9 @@ use soroban_sdk::{
     contract, contractimpl, contracttype, symbol_short, token, Address, Bytes, BytesN, Env,
 };
 
+/// Length in bytes of an Ethereum address.
+const ETH_ADDRESS_LEN: u32 = 20;
+
 /// Ledgers (~5s each): keep replay-protection entries alive for ~1 year.
 const PROCESSED_TTL_THRESHOLD: u32 = 17_280 * 30;
 const PROCESSED_TTL_EXTEND_TO: u32 = 17_280 * 365;
@@ -47,6 +50,12 @@ impl BridgeContract {
         from.require_auth();
 
         assert!(amount > 0, "amount must be positive");
+        // An Ethereum address is exactly 20 bytes; anything else could never be
+        // paid out on the other side, so reject it before locking funds.
+        assert!(
+            eth_recipient.len() == ETH_ADDRESS_LEN,
+            "invalid eth recipient"
+        );
 
         let token_addr: Address = env
             .storage()

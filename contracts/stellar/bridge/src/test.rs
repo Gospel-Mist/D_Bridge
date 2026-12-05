@@ -80,6 +80,67 @@ fn test_deposit_locks_tokens() {
     assert_eq!(token.balance(&contract_id), 100_0000000_i128);
 }
 
+#[test]
+#[should_panic(expected = "invalid eth recipient")]
+fn test_deposit_rejects_short_eth_recipient() {
+    let (env, admin, user, token_addr) = setup();
+    let contract_id = env.register(BridgeContract, ());
+    let client = BridgeContractClient::new(&env, &contract_id);
+    client.initialize(&admin, &token_addr);
+    client.deposit(
+        &user,
+        &1_0000000_i128,
+        &Bytes::from_array(&env, &[0u8; 19]),
+        &1u64,
+    );
+}
+
+#[test]
+#[should_panic(expected = "invalid eth recipient")]
+fn test_deposit_rejects_long_eth_recipient() {
+    let (env, admin, user, token_addr) = setup();
+    let contract_id = env.register(BridgeContract, ());
+    let client = BridgeContractClient::new(&env, &contract_id);
+    client.initialize(&admin, &token_addr);
+    client.deposit(
+        &user,
+        &1_0000000_i128,
+        &Bytes::from_array(&env, &[0u8; 21]),
+        &1u64,
+    );
+}
+
+#[test]
+#[should_panic(expected = "invalid eth recipient")]
+fn test_deposit_rejects_empty_eth_recipient() {
+    let (env, admin, user, token_addr) = setup();
+    let contract_id = env.register(BridgeContract, ());
+    let client = BridgeContractClient::new(&env, &contract_id);
+    client.initialize(&admin, &token_addr);
+    client.deposit(&user, &1_0000000_i128, &Bytes::new(&env), &1u64);
+}
+
+#[test]
+fn test_rejected_deposit_leaves_funds_with_the_user() {
+    let (env, admin, user, token_addr) = setup();
+    let contract_id = env.register(BridgeContract, ());
+    let client = BridgeContractClient::new(&env, &contract_id);
+    client.initialize(&admin, &token_addr);
+
+    let token = TokenClient::new(&env, &token_addr);
+    let before = token.balance(&user);
+    let res = client.try_deposit(
+        &user,
+        &1_0000000_i128,
+        &Bytes::from_array(&env, &[0u8; 19]),
+        &1u64,
+    );
+
+    assert!(res.is_err());
+    assert_eq!(token.balance(&user), before);
+    assert_eq!(token.balance(&contract_id), 0);
+}
+
 // ── release + replay protection (SB-003) ─────────────────────────────────────
 
 fn deployed(
