@@ -100,6 +100,7 @@ contract StellarBridge is Ownable, ReentrancyGuard {
         uint256 amount,
         bytes32 stellarTxHash
     ) external onlyOwner nonReentrant {
+        require(supportedTokens[token], "token not supported");
         require(to != address(0), "zero address");
         require(amount > 0, "amount must be > 0");
         require(!processed[stellarTxHash], "already processed");

@@ -108,6 +108,26 @@ describe("StellarBridge", function () {
     ).to.be.revertedWithCustomError(bridge, "OwnableUnauthorizedAccount");
   });
 
+  it("release reverts for unsupported token", async () => {
+    const other = await (await ethers.getContractFactory("MockERC20")).deploy("X", "X", 18);
+    await other.mint(await bridge.getAddress(), 1n);
+    await expect(
+      bridge.release(user.address, await other.getAddress(), 1n, TX_HASH_1)
+    ).to.be.revertedWith("token not supported");
+  });
+
+  it("release reverts for zero recipient", async () => {
+    await expect(
+      bridge.release(ethers.ZeroAddress, await token.getAddress(), 1n, TX_HASH_1)
+    ).to.be.revertedWith("zero address");
+  });
+
+  it("release reverts for zero amount", async () => {
+    await expect(
+      bridge.release(user.address, await token.getAddress(), 0n, TX_HASH_1)
+    ).to.be.revertedWith("amount must be > 0");
+  });
+
   it("release reverts on duplicate stellarTxHash (replay protection)", async () => {
     const amount = ethers.parseEther("5");
     await token.mint(await bridge.getAddress(), amount * 2n);
